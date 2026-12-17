@@ -1,0 +1,35 @@
+
+
+with top_paying_jobs AS (
+    SELECT
+        job_id,
+        job_title,
+        salary_year_avg AS salary,
+        name as company_name
+
+    from
+        job_postings_fact
+
+    left JOIN company_dim
+        on job_postings_fact.company_id = company_dim.company_id
+
+    WHERE
+        salary_year_avg IS NOT NULL
+        AND job_location = 'Anywhere'
+        AND job_title IS NOT NULL
+        AND job_title = 'Data Analyst'
+
+    order by
+        salary DESC
+)
+
+select *
+from
+    top_paying_jobs
+inner JOIN skills_job_dim
+    on top_paying_jobs.job_id = skills_job_dim.job_id  
+inner join skills_dim
+    on skills_job_dim.skill_id = skills_dim.skill_id
+order by
+        salary DESC
+limit 10
